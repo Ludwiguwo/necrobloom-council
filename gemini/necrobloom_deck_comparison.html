@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Necrobloom – Deckvergleich &amp; Cardmarket-Analyse</title>
+<style>
+  :root {
+    --c-bg: var(--background, #0f1117);
+    --c-fg: var(--foreground, #eef1f6);
+    --c-card: var(--card, #171a22);
+    --c-muted: var(--muted, #222632);
+    --c-muted-fg: var(--muted-foreground, #9aa3b2);
+    --c-border: var(--border, #2c3242);
+    --c-primary: var(--primary, #3b82f6);
+    --c-success: var(--success, #22c55e);
+    --c-warning: var(--warning, #f59e0b);
+    --c-destructive: var(--destructive, #ef4444);
+    --c-1: var(--chart-1, #60a5fa);
+    --c-2: var(--chart-2, #a78bfa);
+    --c-3: var(--chart-3, #34d399);
+    --c-4: var(--chart-4, #fbbf24);
+    --c-5: var(--chart-5, #f472b6);
+    --c-6: var(--chart-6, #22d3ee);
+    --c-radius: var(--radius, 10px);
+    --c-sans: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+    --c-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --c-bg: var(--background, #ffffff);
+      --c-fg: var(--foreground, #111827);
+      --c-card: var(--card, #f8fafc);
+      --c-muted: var(--muted, #eef2f6);
+      --c-muted-fg: var(--muted-foreground, #5b6577);
+      --c-border: var(--border, #dce2ec);
+      --c-primary: var(--primary, #2563eb);
+      --c-success: var(--success, #16a34a);
+      --c-warning: var(--warning, #d97706);
+      --c-destructive: var(--destructive, #dc2626);
+      --c-1: var(--chart-1, #2563eb);
+      --c-2: var(--chart-2, #7c3aed);
+      --c-3: var(--chart-3, #059669);
+      --c-4: var(--chart-4, #d97706);
+      --c-5: var(--chart-5, #db2777);
+      --c-6: var(--chart-6, #0891b2);
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--c-fg);
+    font-family: var(--c-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  .root {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--c-card);
+    border: 1px solid var(--c-border);
+    border-radius: var(--c-radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--c-muted-fg);
+  }
+  .kpi-val {
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--c-muted-fg);
+  }
+  .panel {
+    background: var(--c-card);
+    border: 1px solid var(--c-border);
+    border-radius: var(--c-radius);
+    padding: 16px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .panel-sub {
+    font-size: 11px;
+    color: var(--c-muted-fg);
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 12px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--c-muted-fg);
+    margin-bottom: 8px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .chart-box {
+    width: 100%;
+    overflow: hidden;
+  }
+  .chart-box svg {
+    display: block;
+    width: 100%;
+  }
+  /* Overlap heatmap */
+  .matrix-wrap {
+    height: 215px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .matrix {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .matrix th {
+    font-weight: 600;
+    color: var(--c-muted-fg);
+    padding: 3px 4px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .matrix th.row-hdr {
+    text-align: left;
+    padding-right: 6px;
+  }
+  .matrix td {
+    text-align: center;
+    padding: 6px 2px;
+    border-radius: 5px;
+    font-weight: 600;
+    border: 1px solid var(--c-border);
+  }
+  .matrix td.diag {
+    color: var(--c-muted-fg);
+    background: var(--c-muted);
+    font-weight: 500;
+  }
+  /* Explorer controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pill {
+    appearance: none;
+    border: 1px solid var(--c-border);
+    background: var(--c-muted);
+    color: var(--c-fg);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .pill:hover {
+    border-color: var(--c-primary);
+  }
+  .pill.active {
+    background: var(--c-primary);
+    border-color: var(--c-primary);
+    color: #ffffff;
+  }
+  .search-input {
+    flex: 1 1 130px;
+    min-width: 110px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--c-border);
+    background: var(--c-muted);
+    color: var(--c-fg);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--c-primary);
+  }
+  .sort-select {
+    padding: 4px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--c-border);
+    background: var(--c-muted);
+    color: var(--c-fg);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .table-scroll {
+    height: 310px;
+    overflow-y: auto;
+    border: 1px solid var(--c-border);
+    border-radius: 7px;
+  }
+  .card-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .card-table th {
+    position: sticky;
+    top: 0;
+    background: var(--c-muted);
+    color: var(--c-muted-fg);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--c-border);
+    z-index: 2;
+  }
+  .card-table th.num, .card-table td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .card-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--c-border);
+    vertical-align: middle;
+  }
+  .card-table tr:last-child td {
+    border-bottom: none;
+  }
+  .card-name {
+    font-weight: 600;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  .tag-gc {
+    background: color-mix(in srgb, var(--c-destructive) 18%, transparent);
+    color: var(--c-destructive);
+    border: 1px solid color-mix(in srgb, var(--c-destructive) 45%, transparent);
+  }
+  .tag-cat {
+    background: var(--c-muted);
+    color: var(--c-muted-fg);
+    font-weight: 500;
+    margin-left: 0;
+  }
+  .dots {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--c-border);
+    color: var(--c-muted-fg);
+    opacity: 0.3;
+  }
+  .dot.on {
+    opacity: 1;
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .mono {
+    font-family: var(--c-mono);
+    font-size: 11px;
+    color: var(--c-muted-fg);
+  }
+  .price-hi { color: var(--c-destructive); font-weight: 700; }
+  .price-mid { color: var(--c-warning); font-weight: 600; }
+  .price-lo { color: var(--c-fg); font-weight: 600; }
+  .foot-note {
+    font-size: 11px;
+    color: var(--c-muted-fg);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .col-cat, .col-print { display: table-cell; }
+
+  @media (max-width: 560px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+    .col-cat, .col-print {
+      display: none;
+    }
+    .kpi { padding: 12px; }
+    .kpi-val { font-size: 19px; }
+    .panel { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="root">
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Karten gesamt</div>
+      <div class="kpi-val">177</div>
+      <div class="kpi-sub">5 Decks à 100 Karten</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">In allen 5 Decks</div>
+      <div class="kpi-val" style="color:var(--c-success)">21</div>
+      <div class="kpi-sub">Konsens-Kern · 18,88 €</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Nur in 1 Deck</div>
+      <div class="kpi-val" style="color:var(--c-4)">59</div>
+      <div class="kpi-sub">263,95 € gesamt (D2: 0)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Game Changers</div>
+      <div class="kpi-val" style="color:var(--c-destructive)">2</div>
+      <div class="kpi-sub">Field of the Dead, Crop Rot.</div>
+    </div>
+  </div>
+
+  <!-- Chart 1: Deck cost breakdown & Bracket check -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title">Gesamtkosten pro Deck (EUR) &amp; Exklusiv-Anteil</h2>
+      <span class="panel-sub">Günstigster legaler Druck · Cardmarket Trend via Scryfall</span>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--c-1)"></span>Geteilte Karten (2–5 Decks)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--c-4)"></span>Exklusive Karten (nur 1 Deck)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--c-destructive)"></span>Game-Changer-Warnung (B2 erlaubt 0)</span>
+    </div>
+    <div class="chart-box" id="chart-decks" style="height:208px;"></div>
+  </div>
+
+  <!-- Chart 2 & 3: Frequency distribution + Pairwise overlap -->
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Karten nach Häufigkeit</h2>
+        <span class="panel-sub">Anzahl &amp; Summe (EUR)</span>
+      </div>
+      <div class="chart-box" id="chart-freq" style="height:215px;"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Deck-Überschneidung</h2>
+        <span class="panel-sub">Gemeinsame einzigartige Karten</span>
+      </div>
+      <div class="matrix-wrap" id="matrix-overlap"></div>
+    </div>
+  </div>
+
+  <!-- Chart 4: Top 12 most expensive single-deck cards -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title">Teuerste Einzeldeck-Karten (nur in genau 1 Deck)</h2>
+      <span class="panel-sub">Top 12 nach Cardmarket EUR · farblich nach Herkunftsdeck</span>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--c-1)"></span>D1 YT (28 Karten · 192,60 €)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--c-3)"></span>D3 B2 Low (21 Karten · 6,36 €)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--c-4)"></span>D4 B3 Any (8 Karten · 63,96 €)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--c-5)"></span>D5 B3 Low (2 Karten · 1,03 €)</span>
+    </div>
+    <div class="chart-box" id="chart-top1" style="height:290px;"></div>
+  </div>
+
+  <!-- Interactive Card Explorer -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title">Interaktiver Karten-Explorer</h2>
+      <span class="panel-sub" id="explorer-count">59 Karten angezeigt</span>
+    </div>
+    <div class="controls">
+      <div class="pill-group" id="freq-pills">
+        <button class="pill active" data-freq="1">Nur 1 Deck (59)</button>
+        <button class="pill" data-freq="5">Alle 5 (21)</button>
+        <button class="pill" data-freq="4">4 Decks (34)</button>
+        <button class="pill" data-freq="3">3 Decks (35)</button>
+        <button class="pill" data-freq="2">2 Decks (28)</button>
+        <button class="pill" data-freq="0">Alle (177)</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="pill-group" id="deck-pills">
+        <button class="pill active" data-deck="-1">Alle Decks</button>
+        <button class="pill" data-deck="0">D1 YT</button>
+        <button class="pill" data-deck="1">D2 B2 Any</button>
+        <button class="pill" data-deck="2">D3 B2 Low</button>
+        <button class="pill" data-deck="3">D4 B3 Any</button>
+        <button class="pill" data-deck="4">D5 B3 Low</button>
+      </div>
+      <input type="text" class="search-input" id="search-box" placeholder="Karte filtern…">
+      <select class="sort-select" id="sort-select">
+        <option value="price-desc">Preis ↓</option>
+        <option value="price-asc">Preis ↑</option>
+        <option value="name-asc">Name A–Z</option>
+        <option value="freq-desc">Häufigkeit ↓</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table class="card-table">
+        <thead>
+          <tr>
+            <th>Karte</th>
+            <th class="col-cat">Typ</th>
+            <th>Decks</th>
+            <th class="col-print">Druck</th>
+            <th class="num">EUR</th>
+          </tr>
+        </thead>
+        <tbody id="explorer-body"></tbody>
+      </table>
+    </div>
+    <div class="foot-note">
+      <span>Quelle: Scryfall API (Cardmarket Trend/Avg EUR, günstigster legaler Non-Foil-Druck)</span>
+      <span id="meta-date">Stand: 2026-12-01</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"retrievedAt":"2026-12-01","deckNames":["Deck 1 YT","Deck 2 Bracket 2 Any Budget","Deck 3 Bracket 2 Low Budget","Deck 4 Bracket 3 Any Budget","Deck 5 Bracket 3 Low Budget"],"deckShort":["D1 YT","D2 B2 Any","D3 B2 Low","D4 B3 Any","D5 B3 Low"],"deckBracketClaim":["YT (B3)","B2 ⚠️→B3","B2 ✓","B3 ✓","B3 ✓"],"deckStats":[{"idx":0,"name":"Deck 1 YT","short":"D1 YT","totalEur":615.99,"uniqueEur":192.6,"sharedEur":423.39,"uniqueCount":28,"landCount":39,"gcs":["Field of the Dead"]},{"idx":1,"name":"Deck 2 Bracket 2 Any Budget","short":"D2 B2 Any","totalEur":327.55,"uniqueEur":0,"sharedEur":327.55,"uniqueCount":0,"landCount":40,"gcs":["Crop Rotation","Field of the Dead"]},{"idx":2,"name":"Deck 3 Bracket 2 Low Budget","short":"D3 B2 Low","totalEur":45.95,"uniqueEur":6.36,"sharedEur":39.59,"uniqueCount":21,"landCount":41,"gcs":[]},{"idx":3,"name":"Deck 4 Bracket 3 Any Budget","short":"D4 B3 Any","totalEur":518.39,"uniqueEur":63.96,"sharedEur":454.43,"uniqueCount":8,"landCount":39,"gcs":["Crop Rotation","Field of the Dead"]},{"idx":4,"name":"Deck 5 Bracket 3 Low Budget","short":"D5 B3 Low","totalEur":104.32,"uniqueEur":1.03,"sharedEur":103.29,"uniqueCount":2,"landCount":39,"gcs":["Crop Rotation"]}],"overlap":[[96,56,28,59,43],[56,92,48,80,71],[28,48,86,38,62],[59,80,38,96,62],[43,71,62,62,91]],"freqStats":[{"freq":5,"count":21,"sumEur":18.88,"medianEur":0.66},{"freq":4,"count":34,"sumEur":54.92,"medianEur":0.89},{"freq":3,"count":35,"sumEur":243.36,"medianEur":4.4},{"freq":2,"count":28,"sumEur":151.13,"medianEur":0.5},{"freq":1,"count":59,"sumEur":263.95,"medianEur":0.88}],"cards":[{"n":"Abrupt Decay","f":1,"d":[0],"c":"Instant","p":1.56,"s":"OTP","num":"34","gc":false},{"n":"Aftermath Analyst","f":4,"d":[1,2,3,4],"c":"Creature","p":1.29,"s":"MKM","num":"148","gc":false},{"n":"Ancient Greenwarden","f":4,"d":[0,1,3,4],"c":"Creature","p":2.42,"s":"TRC","num":"457","gc":false},{"n":"Anguished Unmaking","f":2,"d":[1,3],"c":"Instant","p":1.2,"s":"TRC","num":"472","gc":false},{"n":"Arcane Signet","f":4,"d":[0,1,2,4],"c":"Artifact","p":0.34,"s":"LCC","num":"299","gc":false},{"n":"Ash Barrens","f":1,"d":[2],"c":"Nonbasic Land","p":0.08,"s":"FIC","num":"374","gc":false},{"n":"Assassin's Trophy","f":4,"d":[0,1,3,4],"c":"Instant","p":1.22,"s":"TMC","num":"55","gc":false},{"n":"Austere Command","f":1,"d":[2],"c":"Sorcery","p":0.19,"s":"TRC","num":"418","gc":false},{"n":"Avenger of Zendikar","f":5,"d":[0,1,2,3,4],"c":"Creature","p":0.62,"s":"M3C","num":"221","gc":false},{"n":"Awaken the Woods","f":1,"d":[0],"c":"Sorcery","p":12.15,"s":"SOA","num":"49","gc":false},{"n":"Azusa, Lost but Seeking","f":4,"d":[0,1,3,4],"c":"Creature","p":7.82,"s":"M21","num":"173","gc":false},{"n":"Bala Ged Recovery","f":1,"d":[0],"c":"Sorcery","p":5.12,"s":"ZNR","num":"180","gc":false},{"n":"Barren Moor","f":3,"d":[1,2,4],"c":"Nonbasic Land","p":0.14,"s":"FDC","num":"295","gc":false},{"n":"Beast Within","f":4,"d":[0,1,3,4],"c":"Instant","p":0.52,"s":"TRC","num":"459","gc":false},{"n":"Bojuka Bog","f":4,"d":[0,1,3,4],"c":"Nonbasic Land","p":1.14,"s":"C14","num":"285","gc":false},{"n":"Boseiju, Who Endures","f":2,"d":[0,3],"c":"Nonbasic Land","p":42.09,"s":"PNEO","num":"266p","gc":false},{"n":"Bountiful Promenade","f":1,"d":[0],"c":"Nonbasic Land","p":5.9,"s":"MSC","num":"226","gc":false},{"n":"Braids, Arisen Nightmare","f":4,"d":[0,1,3,4],"c":"Creature","p":4.1,"s":"PLST","num":"DMU-84","gc":false},{"n":"Brushland","f":1,"d":[0],"c":"Nonbasic Land","p":0.86,"s":"FIC","num":"377","gc":false},{"n":"Cabal Coffers","f":1,"d":[0],"c":"Nonbasic Land","p":18.19,"s":"TOR","num":"139","gc":false},{"n":"Canopy Vista","f":4,"d":[1,2,3,4],"c":"Nonbasic Land","p":0.1,"s":"TRC","num":"515","gc":false},{"n":"Caves of Koilos","f":2,"d":[0,4],"c":"Nonbasic Land","p":0.5,"s":"PLST","num":"DMU-244","gc":false},{"n":"Command Tower","f":5,"d":[0,1,2,3,4],"c":"Nonbasic Land","p":0.15,"s":"PIP","num":"259","gc":false},{"n":"Conduit of Worlds","f":2,"d":[1,3],"c":"Artifact","p":1.34,"s":"MSC","num":"171","gc":false},{"n":"Corpse Knight","f":2,"d":[2,4],"c":"Creature","p":0.42,"s":"M20","num":"206","gc":false},{"n":"Corrupted Conviction","f":2,"d":[0,2],"c":"Instant","p":0.2,"s":"PLST","num":"MOM-98","gc":false},{"n":"Craterhoof Behemoth","f":1,"d":[3],"c":"Creature","p":22.03,"s":"JMP","num":"385","gc":false},{"n":"Crop Rotation","f":3,"d":[1,3,4],"c":"Instant","p":3.77,"s":"PLST","num":"DDR-7","gc":true},{"n":"Cultivate","f":5,"d":[0,1,2,3,4],"c":"Sorcery","p":0.31,"s":"CMR","num":"424","gc":false},{"n":"Cultivator Colossus","f":1,"d":[3],"c":"Creature","p":4.95,"s":"PVOW","num":"195p","gc":false},{"n":"Dakmor Salvage","f":1,"d":[0],"c":"Nonbasic Land","p":0.19,"s":"EOC","num":"156","gc":false},{"n":"Deadly Dispute","f":1,"d":[0],"c":"Instant","p":0.48,"s":"MSC","num":"794","gc":false},{"n":"Deceptive Landscape","f":5,"d":[0,1,2,3,4],"c":"Nonbasic Land","p":0.11,"s":"MH3","num":"219","gc":false},{"n":"Desert of the Indomitable","f":1,"d":[2],"c":"Nonbasic Land","p":0.08,"s":"HOU","num":"172","gc":false},{"n":"Despark","f":1,"d":[0],"c":"Instant","p":0.19,"s":"FRC","num":"50","gc":false},{"n":"Dread Return","f":4,"d":[1,2,3,4],"c":"Sorcery","p":0.23,"s":"2XM","num":"89","gc":false},{"n":"Druid Class","f":2,"d":[1,4],"c":"Enchantment","p":1.88,"s":"AFR","num":"180","gc":false},{"n":"Dryad Arbor","f":1,"d":[0],"c":"Nonbasic Land","p":3.18,"s":"FUT","num":"174","gc":false},{"n":"Dryad of the Ilysian Grove","f":3,"d":[0,1,3],"c":"Creature","p":5.88,"s":"THB","num":"169","gc":false},{"n":"Eerie Ultimatum","f":3,"d":[1,3,4],"c":"Sorcery","p":1.69,"s":"SLC","num":"5","gc":false},{"n":"Elvish Reclaimer","f":1,"d":[3],"c":"Creature","p":4.91,"s":"MB2","num":"205","gc":false},{"n":"Emeria Angel","f":2,"d":[2,4],"c":"Creature","p":0.2,"s":"IMA","num":"20","gc":false},{"n":"Escape Tunnel","f":1,"d":[2],"c":"Nonbasic Land","p":0.12,"s":"TMT","num":"184","gc":false},{"n":"Eternal Witness","f":4,"d":[1,2,3,4],"c":"Creature","p":0.97,"s":"DDJ","num":"55","gc":false},{"n":"Evolving Wilds","f":4,"d":[1,2,3,4],"c":"Nonbasic Land","p":0.02,"s":"DDN","num":"32","gc":false},{"n":"Exotic Orchard","f":4,"d":[1,2,3,4],"c":"Nonbasic Land","p":0.16,"s":"LCC","num":"329","gc":false},{"n":"Exploration","f":3,"d":[0,1,3],"c":"Enchantment","p":10.39,"s":"TRC","num":"461","gc":false},{"n":"Explore","f":2,"d":[2,4],"c":"Sorcery","p":0.18,"s":"PLST","num":"DDO-45","gc":false},{"n":"Fabled Passage","f":4,"d":[0,1,3,4],"c":"Nonbasic Land","p":0.78,"s":"TRC","num":"529","gc":false},{"n":"Farseek","f":5,"d":[0,1,2,3,4],"c":"Sorcery","p":0.66,"s":"PLST","num":"C17-149","gc":false},{"n":"Fecund Greenshell","f":1,"d":[2],"c":"Creature","p":0.32,"s":"PBLB","num":"171p","gc":false},{"n":"Felidar Retreat","f":5,"d":[0,1,2,3,4],"c":"Enchantment","p":1.23,"s":"PZNR","num":"16p","gc":false},{"n":"Fell the Profane","f":1,"d":[0],"c":"Instant","p":4.14,"s":"MH3","num":"244","gc":false},{"n":"Festering Thicket","f":1,"d":[2],"c":"Nonbasic Land","p":0.25,"s":"ECC","num":"61","gc":false},{"n":"Field of the Dead","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":23.59,"s":"SLC","num":"6","gc":true},{"n":"Finale of Devastation","f":1,"d":[0],"c":"Sorcery","p":26.67,"s":"WAR","num":"160","gc":false},{"n":"Forest","f":5,"d":[0,1,2,3,4],"c":"Basic Land","p":0.02,"s":"C19","num":"300","gc":false},{"n":"Generous Gift","f":3,"d":[0,3,4],"c":"Instant","p":0.66,"s":"MH1","num":"11","gc":false},{"n":"Godless Shrine","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":7.0,"s":"TRK","num":"285","gc":false},{"n":"Golgari Rot Farm","f":4,"d":[1,2,3,4],"c":"Nonbasic Land","p":0.17,"s":"DDJ","num":"80","gc":false},{"n":"Grisly Salvage","f":1,"d":[2],"c":"Instant","p":0.15,"s":"PLST","num":"GK1-64","gc":false},{"n":"Harrow","f":4,"d":[1,2,3,4],"c":"Instant","p":0.19,"s":"ZEN","num":"165","gc":false},{"n":"Hedge Shredder","f":4,"d":[0,1,3,4],"c":"Artifact","p":1.47,"s":"PDSK","num":"183p","gc":false},{"n":"Heroic Intervention","f":1,"d":[3],"c":"Instant","p":7.77,"s":"TRC","num":"465","gc":false},{"n":"Hour of Reckoning","f":1,"d":[2],"c":"Sorcery","p":0.12,"s":"PLST","num":"MOC-190","gc":false},{"n":"Icetill Explorer","f":3,"d":[0,1,3],"c":"Creature","p":20.65,"s":"PEOE","num":"192p","gc":false},{"n":"Idol of Oblivion","f":2,"d":[0,2],"c":"Artifact","p":3.13,"s":"MKC","num":"229","gc":false},{"n":"Indatha Triome","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":15.53,"s":"PIKO","num":"248p","gc":false},{"n":"Insidious Fungus","f":1,"d":[2],"c":"Creature","p":0.2,"s":"PLST","num":"DSK-186","gc":false},{"n":"Insidious Roots","f":4,"d":[1,2,3,4],"c":"Enchantment","p":1.78,"s":"MKM","num":"208","gc":false},{"n":"Intangible Virtue","f":2,"d":[2,4],"c":"Enchantment","p":0.09,"s":"CMR","num":"24","gc":false},{"n":"Isolated Chapel","f":2,"d":[2,4],"c":"Nonbasic Land","p":0.3,"s":"FRC","num":"74","gc":false},{"n":"Knight of the Reliquary","f":3,"d":[1,3,4],"c":"Creature","p":1.32,"s":"CON","num":"113","gc":false},{"n":"Kodama's Reach","f":4,"d":[0,1,2,4],"c":"Sorcery","p":0.92,"s":"CHK","num":"225","gc":false},{"n":"Krosan Verge","f":2,"d":[2,4],"c":"Nonbasic Land","p":0.12,"s":"PLST","num":"MOC-412","gc":false},{"n":"Life from the Loam","f":4,"d":[0,1,3,4],"c":"Sorcery","p":5.05,"s":"RAV","num":"172","gc":false},{"n":"Llanowar Wastes","f":2,"d":[0,4],"c":"Nonbasic Land","p":1.13,"s":"C20","num":"286","gc":false},{"n":"Lotus Cobra","f":4,"d":[0,1,3,4],"c":"Creature","p":3.56,"s":"TRC","num":"466","gc":false},{"n":"Lumra, Bellow of the Woods","f":3,"d":[0,1,3],"c":"Creature","p":25.27,"s":"PBLB","num":"183p","gc":false},{"n":"Lush Portico","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":6.82,"s":"PMKM","num":"263p","gc":false},{"n":"Maja, Bretagard Protector","f":1,"d":[2],"c":"Creature","p":0.11,"s":"KHM","num":"222","gc":false},{"n":"Map the Frontier","f":1,"d":[2],"c":"Sorcery","p":0.15,"s":"OTJ","num":"170","gc":false},{"n":"Marsh Flats","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":26.67,"s":"ZEN","num":"219","gc":false},{"n":"Mentor of the Meek","f":1,"d":[2],"c":"Creature","p":0.13,"s":"PLST","num":"2X2-17","gc":false},{"n":"Midgar, City of Mako","f":1,"d":[0],"c":"Nonbasic Land","p":2.07,"s":"FIN","num":"286","gc":false},{"n":"Mirkwood Bats","f":3,"d":[1,2,4],"c":"Creature","p":0.46,"s":"LTR","num":"95","gc":false},{"n":"Mole Man, Moloid Master","f":1,"d":[2],"c":"Creature","p":3.13,"s":"MSH","num":"177","gc":false},{"n":"Morbid Opportunist","f":1,"d":[0],"c":"Creature","p":0.24,"s":"PLST","num":"MID-113","gc":false},{"n":"Mossborn Hydra","f":1,"d":[0],"c":"Creature","p":8.8,"s":"PFDN","num":"107p","gc":false},{"n":"Myriad Landscape","f":2,"d":[2,4],"c":"Nonbasic Land","p":0.13,"s":"MIC","num":"177","gc":false},{"n":"Nature's Claim","f":1,"d":[0],"c":"Instant","p":0.51,"s":"CNS","num":"171","gc":false},{"n":"Nature's Lore","f":4,"d":[0,1,3,4],"c":"Sorcery","p":1.95,"s":"5ED","num":"316","gc":false},{"n":"Nissa of Shadowed Boughs","f":3,"d":[1,3,4],"c":"Planeswalker","p":1.73,"s":"ZNR","num":"231","gc":false},{"n":"Noxious Revival","f":1,"d":[0],"c":"Instant","p":4.82,"s":"ONC","num":"110","gc":false},{"n":"On Wings of Gold","f":1,"d":[0],"c":"Enchantment","p":0.88,"s":"DRC","num":"21","gc":false},{"n":"Oracle of Mul Daya","f":3,"d":[1,3,4],"c":"Creature","p":2.84,"s":"OTC","num":"200","gc":false},{"n":"Orzhov Basilica","f":3,"d":[1,2,4],"c":"Nonbasic Land","p":0.08,"s":"MM2","num":"246","gc":false},{"n":"Overgrown Tomb","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":6.46,"s":"TRK","num":"289","gc":false},{"n":"Path to Exile","f":4,"d":[1,2,3,4],"c":"Instant","p":0.89,"s":"MMA","num":"25","gc":false},{"n":"Perennial Behemoth","f":1,"d":[2],"c":"Creature","p":0.36,"s":"BRO","num":"202","gc":false},{"n":"Phyrexian Altar","f":1,"d":[0],"c":"Artifact","p":42.51,"s":"2X2","num":"311","gc":false},{"n":"Pitiless Carnage","f":1,"d":[0],"c":"Sorcery","p":0.25,"s":"OTJ","num":"98","gc":false},{"n":"Plains","f":5,"d":[0,1,2,3,4],"c":"Basic Land","p":0.02,"s":"MMQ","num":"334","gc":false},{"n":"Putrefy","f":1,"d":[2],"c":"Instant","p":0.09,"s":"PLST","num":"GK1-68","gc":false},{"n":"Rampaging Baloths","f":3,"d":[1,2,4],"c":"Creature","p":0.19,"s":"IMA","num":"184","gc":false},{"n":"Rampant Growth","f":4,"d":[0,1,2,4],"c":"Sorcery","p":0.2,"s":"6ED","num":"246","gc":false},{"n":"Ramunap Excavator","f":5,"d":[0,1,2,3,4],"c":"Creature","p":3.26,"s":"OTC","num":"202","gc":false},{"n":"Retreat to Emeria","f":1,"d":[2],"c":"Enchantment","p":0.17,"s":"BFZ","num":"44","gc":false},{"n":"Retreat to Hagra","f":4,"d":[1,2,3,4],"c":"Enchantment","p":0.82,"s":"BFZ","num":"121","gc":false},{"n":"Ripples of Undeath","f":1,"d":[3],"c":"Enchantment","p":7.05,"s":"MH3","num":"107","gc":false},{"n":"Roiling Regrowth","f":3,"d":[1,2,4],"c":"Instant","p":0.26,"s":"ZNR","num":"201","gc":false},{"n":"Sakura-Tribe Elder","f":4,"d":[1,2,3,4],"c":"Creature","p":0.35,"s":"CHK","num":"239","gc":false},{"n":"Sandsteppe Citadel","f":3,"d":[1,2,4],"c":"Nonbasic Land","p":0.15,"s":"TDM","num":"266","gc":false},{"n":"Satyr Wayfinder","f":1,"d":[2],"c":"Creature","p":0.07,"s":"M3C","num":"244","gc":false},{"n":"Scapeshift","f":2,"d":[0,3],"c":"Sorcery","p":28.43,"s":"MOR","num":"136","gc":false},{"n":"Scattered Groves","f":2,"d":[2,4],"c":"Nonbasic Land","p":0.13,"s":"TRC","num":"553","gc":false},{"n":"Scute Swarm","f":5,"d":[0,1,2,3,4],"c":"Creature","p":3.65,"s":"TRC","num":"470","gc":false},{"n":"Secluded Steppe","f":2,"d":[2,4],"c":"Nonbasic Land","p":0.1,"s":"DDC","num":"25","gc":false},{"n":"Selesnya Sanctuary","f":4,"d":[1,2,3,4],"c":"Nonbasic Land","p":0.11,"s":"PC2","num":"125","gc":false},{"n":"Sevinne's Reclamation","f":3,"d":[2,3,4],"c":"Sorcery","p":0.43,"s":"MH3","num":"267","gc":false},{"n":"Shadowy Backstreet","f":2,"d":[0,3],"c":"Nonbasic Land","p":11.71,"s":"MKM","num":"268","gc":false},{"n":"Shared Roots","f":1,"d":[0],"c":"Sorcery","p":0.32,"s":"SOA","num":"58","gc":false},{"n":"Shifting Woodland","f":2,"d":[1,3],"c":"Nonbasic Land","p":5.75,"s":"MH3","num":"228","gc":false},{"n":"Six","f":4,"d":[0,1,3,4],"c":"Creature","p":4.5,"s":"PLST","num":"MH3-169","gc":false},{"n":"Skullclamp","f":1,"d":[3],"c":"Artifact","p":3.98,"s":"DST","num":"140","gc":false},{"n":"Skyshroud Claim","f":1,"d":[0],"c":"Sorcery","p":0.94,"s":"PLST","num":"NEM-117","gc":false},{"n":"Slippery Karst","f":1,"d":[4],"c":"Nonbasic Land","p":0.08,"s":"DMR","num":"256","gc":false},{"n":"Snow-Covered Forest","f":5,"d":[0,1,2,3,4],"c":"Basic Land","p":0.75,"s":"MH1","num":"254","gc":false},{"n":"Snow-Covered Plains","f":5,"d":[0,1,2,3,4],"c":"Basic Land","p":0.34,"s":"KHM","num":"276","gc":false},{"n":"Snow-Covered Swamp","f":4,"d":[0,1,3,4],"c":"Basic Land","p":0.61,"s":"KHM","num":"280","gc":false},{"n":"Sol Ring","f":5,"d":[0,1,2,3,4],"c":"Artifact","p":0.74,"s":"ZNC","num":"120","gc":false},{"n":"Spelunking","f":3,"d":[1,3,4],"c":"Enchantment","p":3.28,"s":"LCI","num":"213","gc":false},{"n":"Splendid Reclamation","f":5,"d":[0,1,2,3,4],"c":"Sorcery","p":0.7,"s":"EOC","num":"108","gc":false},{"n":"Sporemound","f":1,"d":[2],"c":"Creature","p":0.11,"s":"M14","num":"196","gc":false},{"n":"Springbloom Druid","f":2,"d":[2,4],"c":"Creature","p":0.12,"s":"FDN","num":"646","gc":false},{"n":"Springheart Nantuko","f":3,"d":[0,1,3],"c":"Creature","p":4.61,"s":"MH3","num":"171","gc":false},{"n":"Sun Titan","f":2,"d":[2,4],"c":"Creature","p":0.24,"s":"TRC","num":"428","gc":false},{"n":"Swamp","f":5,"d":[0,1,2,3,4],"c":"Basic Land","p":0.02,"s":"C19","num":"294","gc":false},{"n":"Swords to Plowshares","f":5,"d":[0,1,2,3,4],"c":"Instant","p":1.08,"s":"EMA","num":"32","gc":false},{"n":"Sylvan Safekeeper","f":4,"d":[0,1,3,4],"c":"Creature","p":6.77,"s":"MH3","num":"287","gc":false},{"n":"Sylvan Scrying","f":1,"d":[2],"c":"Sorcery","p":0.22,"s":"BFZ","num":"192","gc":false},{"n":"Takenuma, Abandoned Mire","f":1,"d":[3],"c":"Nonbasic Land","p":10.17,"s":"PNEO","num":"278p","gc":false},{"n":"Temple Garden","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":5.18,"s":"TRK","num":"301","gc":false},{"n":"Temple of the False God","f":1,"d":[2],"c":"Nonbasic Land","p":0.11,"s":"MKC","num":"305","gc":false},{"n":"Terramorphic Expanse","f":5,"d":[0,1,2,3,4],"c":"Nonbasic Land","p":0.07,"s":"C13","num":"328","gc":false},{"n":"Teval's Judgment","f":1,"d":[0],"c":"Enchantment","p":10.41,"s":"TDC","num":"68","gc":false},{"n":"Thalia and The Gitrog Monster","f":4,"d":[0,1,3,4],"c":"Creature","p":3.03,"s":"PMOM","num":"255p","gc":false},{"n":"The Gitrog Monster","f":5,"d":[0,1,2,3,4],"c":"Creature","p":1.17,"s":"EOC","num":"117","gc":false},{"n":"The Meathook Massacre","f":1,"d":[0],"c":"Enchantment","p":23.09,"s":"PMID","num":"112p","gc":false},{"n":"The Mending of Dominaria","f":1,"d":[2],"c":"Enchantment","p":0.2,"s":"CMM","num":"902","gc":false},{"n":"The Necrobloom","f":5,"d":[0,1,2,3,4],"c":"Creature","p":0.2,"s":"MH3","num":"194","gc":false},{"n":"Thespian's Stage","f":2,"d":[3,4],"c":"Nonbasic Land","p":0.39,"s":"M3C","num":"395","gc":false},{"n":"Three Visits","f":3,"d":[0,1,3],"c":"Sorcery","p":4.91,"s":"FIC","num":"315","gc":false},{"n":"Tireless Provisioner","f":5,"d":[0,1,2,3,4],"c":"Creature","p":2.05,"s":"PLST","num":"MH2-180","gc":false},{"n":"Tireless Tracker","f":3,"d":[1,2,4],"c":"Creature","p":0.21,"s":"TRC","num":"471","gc":false},{"n":"Titania, Protector of Argoth","f":4,"d":[1,2,3,4],"c":"Creature","p":0.48,"s":"EOC","num":"111","gc":false},{"n":"Toxic Deluge","f":1,"d":[3],"c":"Sorcery","p":3.1,"s":"TRC","num":"448","gc":false},{"n":"Tranquil Thicket","f":4,"d":[1,2,3,4],"c":"Nonbasic Land","p":0.08,"s":"DSC","num":"318","gc":false},{"n":"Turntimber Sower","f":2,"d":[0,2],"c":"Creature","p":0.35,"s":"OTC","num":"211","gc":false},{"n":"Underground Mortuary","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":15.7,"s":"PMKM","num":"271p","gc":false},{"n":"Undergrowth Stadium","f":1,"d":[0],"c":"Nonbasic Land","p":5.07,"s":"TMC","num":"80","gc":false},{"n":"Urborg, Tomb of Yawgmoth","f":2,"d":[0,3],"c":"Nonbasic Land","p":35.25,"s":"PLC","num":"165","gc":false},{"n":"Urza's Cave","f":2,"d":[1,3],"c":"Nonbasic Land","p":1.41,"s":"MH3","num":"234","gc":false},{"n":"Vault of Champions","f":1,"d":[0],"c":"Nonbasic Land","p":6.78,"s":"TRC","num":"576","gc":false},{"n":"Verdant Catacombs","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":25.16,"s":"MM3","num":"249","gc":false},{"n":"Victimize","f":3,"d":[1,2,4],"c":"Sorcery","p":0.63,"s":"PLST","num":"CMA-72","gc":false},{"n":"Village Rites","f":3,"d":[0,2,4],"c":"Instant","p":0.26,"s":"PLST","num":"INR-137","gc":false},{"n":"Walk-In Closet // Forgotten Cellar","f":3,"d":[0,1,3],"c":"Enchantment","p":6.59,"s":"DSK","num":"205","gc":false},{"n":"Wayward Swordtooth","f":1,"d":[0],"c":"Creature","p":3.12,"s":"CMM","num":"331","gc":false},{"n":"Wight of the Reliquary","f":4,"d":[1,2,3,4],"c":"Creature","p":0.88,"s":"SOC","num":"338","gc":false},{"n":"Windswept Heath","f":3,"d":[0,1,3],"c":"Nonbasic Land","p":10.45,"s":"KTK","num":"248","gc":false},{"n":"Witch Enchanter","f":1,"d":[0],"c":"Creature","p":4.16,"s":"MH3","num":"239","gc":false},{"n":"Woodland Cemetery","f":1,"d":[4],"c":"Nonbasic Land","p":0.95,"s":"DOM","num":"248","gc":false},{"n":"World Shaper","f":3,"d":[1,3,4],"c":"Creature","p":4.4,"s":"PRIX","num":"151p","gc":false},{"n":"Yavimaya, Cradle of Growth","f":2,"d":[0,3],"c":"Nonbasic Land","p":13.46,"s":"MH2","num":"261","gc":false},{"n":"Zendikar's Roil","f":2,"d":[2,4],"c":"Enchantment","p":0.88,"s":"JMP","num":"448","gc":false},{"n":"Zuran Orb","f":5,"d":[0,1,2,3,4],"c":"Artifact","p":1.73,"s":"MH2","num":"300","gc":false}]};
+const DECK_COLORS = ["var(--c-1)", "var(--c-2)", "var(--c-3)", "var(--c-4)", "var(--c-5)"];
+
+function fmtEur(v) {
+  if (v === null || v === undefined) return "k. A.";
+  return v.toFixed(2).replace(".", ",") + " €";
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]);
+}
+
+// 1. Horizontal stacked bar chart: Deck Totals
+function renderDeckChart() {
+  const el = document.getElementById("chart-decks");
+  const W = Math.max(300, Math.round(el.clientWidth || 680));
+  const H = 208;
+  const compact = W < 440;
+  const padL = compact ? 88 : 96;
+  const padR = compact ? 64 : 108;
+  const padT = 8;
+  const rowH = 38;
+  const barH = 22;
+  const maxVal = 640;
+  const innerW = Math.max(80, W - padL - padR);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gesamtkosten pro Deck">`;
+  // Grid lines
+  const ticks = compact ? [0, 300, 600] : [0, 150, 300, 450, 600];
+  ticks.forEach(t => {
+    const x = padL + (t / maxVal) * innerW;
+    svg += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - 18}" stroke="var(--c-border)" stroke-dasharray="2,3" stroke-width="1"/>`;
+    svg += `<text x="${x.toFixed(1)}" y="${H - 4}" text-anchor="middle" fill="var(--c-muted-fg)" font-size="10">${t} €</text>`;
+  });
+
+  DATA.deckStats.forEach((d, i) => {
+    const y = padT + i * rowH;
+    const sharedW = Math.max(0, (d.sharedEur / maxVal) * innerW);
+    const uniqW = Math.max(0, (d.uniqueEur / maxVal) * innerW);
+    const totalW = sharedW + uniqW;
+    const isWarn = (i === 1); // Deck 2 claims B2 but has 2 GCs
+    const gcLabel = d.gcs.length === 0 ? "0 GC" : (isWarn ? `${d.gcs.length} GC ⚠` : `${d.gcs.length} GC`);
+    const gcColor = isWarn ? "var(--c-destructive)" : (d.gcs.length === 0 ? "var(--c-success)" : "var(--c-muted-fg)");
+
+    svg += `<text x="0" y="${y + 11}" fill="var(--c-fg)" font-size="11.5" font-weight="700">${esc(d.short)}</text>`;
+    svg += `<text x="0" y="${y + 23}" fill="${gcColor}" font-size="10" font-weight="${isWarn ? 700 : 500}">${gcLabel} · ${d.uniqueCount} exkl.</text>`;
+
+    // Background track
+    svg += `<rect x="${padL}" y="${y + 3}" width="${innerW}" height="${barH}" rx="5" fill="var(--c-muted)"/>`;
+    if (sharedW > 0) {
+      svg += `<rect x="${padL}" y="${y + 3}" width="${sharedW.toFixed(1)}" height="${barH}" rx="4" fill="var(--c-1)"><title>${esc(d.name)} – Geteilte Karten: ${fmtEur(d.sharedEur)}</title></rect>`;
+    }
+    if (uniqW > 0) {
+      svg += `<rect x="${(padL + sharedW).toFixed(1)}" y="${y + 3}" width="${Math.max(2, uniqW).toFixed(1)}" height="${barH}" rx="3" fill="var(--c-4)"><title>${esc(d.name)} – Exklusive Karten (${d.uniqueCount}): ${fmtEur(d.uniqueEur)}</title></rect>`;
+    }
+    const labelX = padL + totalW + 6;
+    svg += `<text x="${labelX.toFixed(1)}" y="${y + 18}" fill="var(--c-fg)" font-size="11.5" font-weight="700">${fmtEur(d.totalEur)}</text>`;
+  });
+
+  svg += `</svg>`;
+  el.innerHTML = svg;
+}
+
+// 2. Frequency bar chart (5..1 decks)
+function renderFreqChart() {
+  const el = document.getElementById("chart-freq");
+  const W = Math.max(260, Math.round(el.clientWidth || 330));
+  const H = 215;
+  const padL = 62;
+  const padR = 76;
+  const padT = 8;
+  const rowH = 39;
+  const barH = 22;
+  const maxC = 64;
+  const innerW = Math.max(60, W - padL - padR);
+  const colors = ["var(--c-success)", "var(--c-6)", "var(--c-1)", "var(--c-2)", "var(--c-4)"];
+  const labels = ["5 Decks", "4 Decks", "3 Decks", "2 Decks", "1 Deck"];
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Häufigkeitsverteilung">`;
+  DATA.freqStats.forEach((f, idx) => {
+    const y = padT + idx * rowH;
+    const bw = Math.max(4, (f.count / maxC) * innerW);
+    svg += `<text x="0" y="${y + 18}" fill="var(--c-fg)" font-size="11.5" font-weight="700">${labels[idx]}</text>`;
+    svg += `<rect x="${padL}" y="${y + 3}" width="${innerW}" height="${barH}" rx="5" fill="var(--c-muted)"/>`;
+    svg += `<rect x="${padL}" y="${y + 3}" width="${bw.toFixed(1)}" height="${barH}" rx="5" fill="${colors[idx]}"><title>${labels[idx]}: ${f.count} Karten, Summe ${fmtEur(f.sumEur)}</title></rect>`;
+    svg += `<text x="${(padL + bw + 6).toFixed(1)}" y="${y + 13}" fill="var(--c-fg)" font-size="11.5" font-weight="700">${f.count} K.</text>`;
+    svg += `<text x="${(padL + bw + 6).toFixed(1)}" y="${y + 24}" fill="var(--c-muted-fg)" font-size="10">${fmtEur(f.sumEur)}</text>`;
+  });
+  svg += `</svg>`;
+  el.innerHTML = svg;
+}
+
+// 3. Pairwise overlap heatmap
+function renderOverlapMatrix() {
+  const el = document.getElementById("matrix-overlap");
+  const shorts = ["D1", "D2", "D3", "D4", "D5"];
+  const fullShort = DATA.deckShort;
+  let html = `<table class="matrix"><thead><tr><th></th>`;
+  shorts.forEach(s => { html += `<th>${s}</th>`; });
+  html += `</tr></thead><tbody>`;
+  DATA.overlap.forEach((row, r) => {
+    html += `<tr><th class="row-hdr">${esc(fullShort[r])}</th>`;
+    row.forEach((val, c) => {
+      if (r === c) {
+        html += `<td class="diag" title="${esc(fullShort[r])}: ${val} einzigartige Karten">${val}</td>`;
+      } else {
+        // Scale 25..80 -> opacity 12%..65%
+        const pct = Math.min(68, Math.max(10, Math.round(((val - 20) / 65) * 60 + 10)));
+        html += `<td style="background:color-mix(in srgb, var(--c-primary) ${pct}%, transparent)" title="${esc(fullShort[r])} ∩ ${esc(fullShort[c])}: ${val} gemeinsame Karten">${val}</td>`;
+      }
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table>`;
+  el.innerHTML = html;
+}
+
+// 4. Top 12 single-deck cards by price
+function renderTopSingleChart() {
+  const el = document.getElementById("chart-top1");
+  const W = Math.max(300, Math.round(el.clientWidth || 680));
+  const H = 290;
+  const compact = W < 440;
+  const singles = DATA.cards
+    .filter(c => c.f === 1 && c.p !== null)
+    .sort((a, b) => b.p - a.p)
+    .slice(0, 12);
+
+  const padL = compact ? 132 : 178;
+  const padR = compact ? 58 : 74;
+  const padT = 4;
+  const rowH = 22.5;
+  const barH = 15;
+  const maxP = 45;
+  const innerW = Math.max(60, W - padL - padR);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Top 12 teuerste Einzeldeck-Karten">`;
+  const ticks = compact ? [0, 20, 40] : [0, 10, 20, 30, 40];
+  ticks.forEach(t => {
+    const x = padL + (t / maxP) * innerW;
+    svg += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - 16}" stroke="var(--c-border)" stroke-dasharray="2,3" stroke-width="1"/>`;
+    svg += `<text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" fill="var(--c-muted-fg)" font-size="10">${t} €</text>`;
+  });
+
+  singles.forEach((c, i) => {
+    const y = padT + i * rowH;
+    const bw = Math.max(3, (c.p / maxP) * innerW);
+    const dIdx = c.d[0];
+    const col = DECK_COLORS[dIdx];
+    const maxChars = compact ? 18 : 25;
+    const shortName = c.n.length > maxChars ? c.n.slice(0, maxChars - 1) + "…" : c.n;
+
+    svg += `<text x="${padL - 7}" y="${y + 12}" text-anchor="end" fill="var(--c-fg)" font-size="11" font-weight="600">${esc(shortName)}</text>`;
+    svg += `<rect x="${padL}" y="${y + 1}" width="${innerW}" height="${barH}" rx="4" fill="var(--c-muted)"/>`;
+    svg += `<rect x="${padL}" y="${y + 1}" width="${bw.toFixed(1)}" height="${barH}" rx="4" fill="${col}"><title>${esc(c.n)} (${DATA.deckShort[dIdx]}): ${fmtEur(c.p)} [${c.s} #${c.num}]</title></rect>`;
+    svg += `<text x="${(padL + bw + 5).toFixed(1)}" y="${y + 12}" fill="var(--c-fg)" font-size="11" font-weight="700">${fmtEur(c.p)}</text>`;
+  });
+
+  svg += `</svg>`;
+  el.innerHTML = svg;
+}
+
+// 5. Interactive Card Explorer
+let state = { freq: 1, deck: -1, q: "", sort: "price-desc" };
+
+function renderExplorer() {
+  const q = state.q.trim().toLowerCase();
+  let list = DATA.cards.filter(c => {
+    if (state.freq !== 0 && c.f !== state.freq) return false;
+    if (state.deck !== -1 && !c.d.includes(state.deck)) return false;
+    if (q && !c.n.toLowerCase().includes(q) && !c.c.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (state.sort === "price-desc") return (b.p ?? -1) - (a.p ?? -1) || a.n.localeCompare(b.n);
+    if (state.sort === "price-asc") return (a.p ?? 9999) - (b.p ?? 9999) || a.n.localeCompare(b.n);
+    if (state.sort === "freq-desc") return b.f - a.f || (b.p ?? -1) - (a.p ?? -1);
+    return a.n.localeCompare(b.n);
+  });
+
+  const sumEur = list.reduce((acc, c) => acc + (c.p || 0), 0);
+  document.getElementById("explorer-count").textContent = `${list.length} Karten · Summe ${fmtEur(sumEur)}`;
+
+  const tbody = document.getElementById("explorer-body");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--c-muted-fg);padding:20px;">Keine Karten für diese Filterkombination (z. B. hat D2 keine exklusiven Einzeldeck-Karten).</td></tr>`;
+    return;
+  }
+
+  let html = "";
+  for (const c of list) {
+    const pCls = c.p >= 15 ? "price-hi" : (c.p >= 5 ? "price-mid" : "price-lo");
+    let dots = `<span class="dots">`;
+    for (let i = 0; i < 5; i++) {
+      const on = c.d.includes(i);
+      dots += `<span class="dot ${on ? "on" : ""}" style="${on ? `background:${DECK_COLORS[i]}` : ""}" title="${esc(DATA.deckShort[i])}">${i + 1}</span>`;
+    }
+    dots += `</span>`;
+    const gcBadge = c.gc ? `<span class="tag tag-gc">GC</span>` : "";
+    html += `<tr>
+      <td><span class="card-name">${esc(c.n)}</span>${gcBadge}</td>
+      <td class="col-cat"><span class="tag tag-cat">${esc(c.c)}</span></td>
+      <td>${dots}</td>
+      <td class="col-print mono">${esc(c.s)} #${esc(c.num)}</td>
+      <td class="num ${pCls}">${fmtEur(c.p)}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = html;
+}
+
+document.querySelectorAll("#freq-pills .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#freq-pills .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.freq = Number(btn.dataset.freq);
+    renderExplorer();
+  });
+});
+
+document.querySelectorAll("#deck-pills .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#deck-pills .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.deck = Number(btn.dataset.deck);
+    renderExplorer();
+  });
+});
+
+document.getElementById("search-box").addEventListener("input", e => {
+  state.q = e.target.value;
+  renderExplorer();
+});
+
+document.getElementById("sort-select").addEventListener("change", e => {
+  state.sort = e.target.value;
+  renderExplorer();
+});
+
+function renderAllCharts() {
+  renderDeckChart();
+  renderFreqChart();
+  renderOverlapMatrix();
+  renderTopSingleChart();
+}
+
+renderAllCharts();
+renderExplorer();
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(renderAllCharts, 80);
+});
+</script>
+</body>
+</html>
